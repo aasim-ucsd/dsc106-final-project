@@ -212,9 +212,11 @@ function drawThresholds(data) {
       .attr('cx', cx).attr('cy', cy);
 
     const summary = SCEN.map((s) => {
-      const ys = all.filter((d) => d.key === s.key && d.year !== null).map((d) => d.year);
-      const n = all.filter((d) => d.key === s.key).length;
-      return { key: s.key, med: ys.length ? Math.round(d3.median(ys)) : null, never: n - ys.length, n };
+      // Median over ALL models; a model that never crosses counts as "after 2100".
+      const own = all.filter((d) => d.key === s.key);
+      const med = d3.median(own, (d) => (d.year === null ? Infinity : d.year));
+      const never = own.filter((d) => d.year === null).length;
+      return { key: s.key, med: Number.isFinite(med) ? Math.round(med) : null, never, n: own.length };
     });
     medians.selectAll('line').data(summary.filter((d) => d.med !== null), (d) => d.key).join('line')
       .attr('class', 'sv-median')
@@ -223,9 +225,12 @@ function drawThresholds(data) {
       .attr('x1', (d) => x(d.med)).attr('x2', (d) => x(d.med));
     notes.selectAll('text').data(summary, (d) => d.key).join('text')
       .attr('class', 'sv-note-text').attr('x', 4).attr('y', (d) => rows(d.key) - 6)
-      .text((d) => (d.med === null
-        ? `No model reaches ${fmt1(level)} °C before 2100`
-        : `Median ${d.med}${d.never ? ` · ${d.never} of ${d.n} models never cross` : ' · every model crosses'}`));
+      .text((d) => {
+        const tail = d.never === 0 ? 'every model crosses'
+          : d.never === d.n ? `no model reaches ${fmt1(level)} °C before 2100`
+          : `${d.never} of ${d.n} models never cross`;
+        return d.med === null ? `Median model: not by 2100 · ${tail}` : `Median model: ${d.med} · ${tail}`;
+      });
   }
 
   ctl.selectAll('button').on('click', function () { update(+this.dataset.t); });
