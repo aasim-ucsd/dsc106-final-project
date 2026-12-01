@@ -25,3 +25,7 @@ export function clearPlaceholder(selector) {
 
 // Main interactive chart (Ryan): two futures, model range, zoom, threshold slider.
 drawMainViz('#main-viz');
+
+// The six story charts (01–06).
+import { drawStory } from './viz/story-viz.js';
+drawStory();
