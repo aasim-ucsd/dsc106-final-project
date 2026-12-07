@@ -30,6 +30,8 @@
 .sv-never-zone { fill: #f4f2ec; }
 .sv-never-label { fill: var(--muted) !important; font-size: 12px !important; font-style: italic; }
 .sv-note-text { font-size: 12.5px !important; fill: var(--muted) !important; }
+/* white halo so the dashed "today" line never cuts through the label */
+.sv-note-text { paint-order: stroke; stroke: var(--card); stroke-width: 6px; stroke-linejoin: round; }
 
 /* 03 rate */
 .sv-hist-zone { fill: #f4f2ec; }
